@@ -1,4 +1,4 @@
-# Div Ways 1.2 Documentation
+# Div PHP Ways 1.2 Documentation
 
 A "way" is different to a "route". We need a path for found 
 a specific resource, but we need a way for do something. 

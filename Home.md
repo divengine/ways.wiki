@@ -1,4 +1,4 @@
-# Div PHP Ways 1.2 Documentation
+# Div PHP Ways 2.1.0
 
 A "way" is different to a "route". We need a path for found 
 a specific resource, but we need a way for do something. 
@@ -18,7 +18,7 @@ the URL go to another control point X where routes are
 defined, so that the path is formed on demand, thus 
 improving performance of its application. The structure 
 of a URL may suggest that Div Ways allows a hierarchical 
-structure of contorl points, but it does not, it can 
+structure of control points, but it does not, it can 
 create a whole graph structure.
 
 ![div ways MVC](https://github.com/divengine/resources/raw/master/div-ways/cards/div-ways-mvc-sample.png)
@@ -38,3 +38,163 @@ Div Ways is not only intended for the web but also for
 command line applications. Div Ways is implemented in a 
 single class, in a single file. This allows quick start-up
 and easy adaptation with other platforms.
+
+## Documentation
+https://github.com/divengine/ways/wiki
+
+## Installation
+
+With composer...
+```
+composer require divengine/ways
+```
+
+Without composer, download the class and...
+
+```php
+include "path/to/divengine/ways.php";
+```
+
+## Basic usage
+```php
+<?php
+
+// arbitrary location for software's packages
+define('PACKAGES', 'path/to/app/');
+
+use divengine\ways;
+
+// ways with closure
+ways::listen("get://home", function($data){
+	echo "Hello {$data['user']}";
+}, "home");
+
+// add a hook
+ways::hook(DIV_WAYS_BEFORE_RUN, "home", function($data){
+	$data['user'] = "Peter";
+});
+
+// listen... 
+$data = ways::bootstrap('_url', 'home');
+```
+
+## Call a static method
+
+**app/control/Home.php**
+```php
+<?php
+
+#id = home
+#listen = /home
+
+class Home {
+	
+	static function Run()
+	{
+	    echo "Hello world";
+	}
+		
+	static function About()
+	{
+		echo "About us";
+	}
+	
+	#listen@Contact = get://about
+	static function Contact()
+	{
+		echo "Contact us";
+	}
+}
+```
+
+**index.php**
+```php
+<?php
+
+// register a controller with the default static method ::Run()
+ways::register("app/control/Home.php");
+
+// route to another static method ([controllerID]@[method])
+ways::listen("/about", "home@About");
+
+// route to closure
+ways::listen("/sayMeHello/{name}", function($data, $args) {
+	echo "Hello {$args['name']}";	
+});
+
+// hook on the fly
+ways::hook(DIV_WAYS_BEFORE_RUN, 
+	ways::listen("/tests/...", function(){
+		
+		ways::listen("/tests/1", function(){
+			echo "This is the test 1";
+		}); 	
+		
+		ways::listen("/tests/2", function(){
+			echo "This is the test 2";
+		});
+		
+		if (ways::match("/tests/3")) {
+			echo "This is the test 3";
+		}
+		
+		ways::bootstrap();
+	}), 
+	function(){
+		if (!isset($_SESSION['user']))
+		{
+			echo "You are not a tester";
+			return false;
+		}
+		return true;
+	});
+
+// route to a static method
+ways::bootstrap("_url", "home");
+```
+
+**.htaccess**
+```apacheconfig
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^((?s).*)$ index.php?_url=/$1 [QSA,L]
+```
+# CLI app
+
+```php
+<?php
+
+// say me hello
+// $ php one_script.php hello Peter
+ways::listen("/hello/{name}", function ($data = [], $args = []) {
+	echo "Hello {$args['name']}\n";
+});
+```
+
+# Get controller properties
+
+```php
+<?php
+
+$property = "This is a property value";
+
+ways::listen("/", function ($data = [], $args = [], $properties = []) {
+	echo "Controller ID = " . $properties['id'] . "\n";
+	echo "A controller property = " . $properties['myProperty'];
+
+}, [
+	'myProperty' => $property,
+]);
+
+```
+
+Enjoy!
+
+-- 
+
+@rafageist
+
+Eng. Rafa Rodriguez
+
+https://rafageist.github.io

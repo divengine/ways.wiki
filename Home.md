@@ -1,5 +1,5 @@
 # Div PHP Ways
 
-Visit https://divengine.org to read the official documentation
+Visit the `docs` folder in the repo.
 
 
